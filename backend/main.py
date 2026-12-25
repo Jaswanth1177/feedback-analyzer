@@ -1,7 +1,11 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
+
 app = FastAPI()
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+                   allow_methods=["*"], allow_headers=["*"])
 
 class Review(BaseModel):
     text: str
@@ -21,4 +25,4 @@ def about():
 
 @app.get("/hello/{name}")
 def hello(name:str):
-    return {"message": "Hello Jessu"}
+    return {"message": f"Hello {name}"}
