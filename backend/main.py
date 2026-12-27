@@ -3,6 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from sqlalchemy import select
 from database import Base, engine, SessionLocal, Feedback
+from model import predict
 
 
 app = FastAPI()
@@ -19,7 +20,7 @@ def health():
 
 @app.post("/analyze")
 def analyze(review: Review):
-    label = "positive" if "good" in review.text.lower() else "negative"
+    label = predict(review.text)
     with SessionLocal() as db:
         db.add(Feedback(text=review.text, label=label))
         db.commit()
