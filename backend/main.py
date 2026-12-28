@@ -4,6 +4,9 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from database import Base, engine, SessionLocal, Feedback
 from model import predict
+from pydantic import BaseModel, Field
+
+
 
 
 app = FastAPI()
@@ -12,7 +15,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 
 class Review(BaseModel):
-    text: str
+    text: str = Field(min_length=1, max_length=1000)
 
 @app.get("/health")
 def health():
