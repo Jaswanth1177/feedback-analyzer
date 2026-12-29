@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -11,7 +12,7 @@ from pydantic import BaseModel, Field
 
 app = FastAPI()
 Base.metadata.create_all(engine)
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+app.add_middleware(CORSMiddleware, allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:5173")],
                    allow_methods=["*"], allow_headers=["*"])
 
 class Review(BaseModel):
