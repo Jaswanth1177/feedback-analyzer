@@ -1,16 +1,25 @@
 import os
 
-MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"
+if os.getenv("SENTIMENT_ENGINE") == "vader":
+    # lightweight analyzer for the free deployment
+    from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
 
-if os.getenv("HF_TOKEN"):
-    from huggingface_hub import InferenceClient
-    client = InferenceClient(provider="hf-inference", token=os.environ["HF_TOKEN"])
+    analyzer = SentimentIntensityAnalyzer()
 
     def predict(text: str) -> str:
-        return client.text_classification(text, model=MODEL)[0].label.lower()
+        score = analyzer.polarity_scores(text)["compound"]
+        if score >= 0.05:
+            return "positive"
+        if score <= -0.05:
+            return "negative"
+        return "neutral"
 else:
     from transformers import pipeline
-    classifier = pipeline("sentiment-analysis", model=MODEL)
+
+    classifier = pipeline(
+        "sentiment-analysis",
+        model="cardiffnlp/twitter-roberta-base-sentiment-latest",
+    )
 
     def predict(text: str) -> str:
         return classifier(text, truncation=True)[0]["label"].lower()
